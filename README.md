@@ -1,1 +1,3 @@
-# cr2-sinapsi
+# CR2 Sinapsi
+
+## Backend
