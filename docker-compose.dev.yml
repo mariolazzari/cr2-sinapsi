@@ -1,4 +1,24 @@
 services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: ${APP_NAME}-backend-dev
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./backend:/app/backend
+    environment:
+      - APP_ENV=development
+      - APP_NAME=${APP_NAME}
+      - POSTGRES_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      - REDIS_URL=${REDIS_URL}
+    command: air -c .air.toml
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
   frontend:
     build:
       context: ./frontend
@@ -13,27 +33,6 @@ services:
       - NODE_ENV=development
       - WATCHPACK_POLLING=true
     command: npm run dev
-    restart: unless-stopped
-
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile.dev
-    container_name: ${APP_NAME}-backend-dev
-    ports:
-      - "8080:8080"
-    volumes:
-      - ./backend:/app/backend
-    environment:
-      - APP_MODE=dev
-      - APP_NAME=${APP_NAME}
-      - APP_PORT=${APP_PORT}
-      - POSTGRES_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      - REDIS_URL=${REDIS_URL}
-    command: air -c .air.toml
-    depends_on:
-      - db
-      - redis
     restart: unless-stopped
 
   db:
